@@ -390,8 +390,29 @@ namespace RimMind.Presentation.Api
             public List<ContextProviderDef> Definitions { get; } = new();
             public void Register(ContextProviderDef definition)
             {
-                Definitions.RemoveAll(d => d.Key == definition.Key);
+                Definitions.RemoveAll(d =>
+                    d.Key == definition.Key
+                    && string.Equals(d.TargetScenario, definition.TargetScenario, StringComparison.Ordinal));
                 Definitions.Add(definition);
+            }
+        }
+        public static class Providers
+        {
+            public static Dictionary<string, (string OwnerModId, Func<string?> Provider, int Priority)> StaticProviders { get; }
+                = new(StringComparer.Ordinal);
+
+            public static void RegisterStaticProvider(
+                string category,
+                string ownerModId,
+                Func<string?> provider,
+                int priority = 0)
+                => StaticProviders[category] = (ownerModId, provider, priority);
+
+            public static Result<string?, RimMindError> GetStaticProviderData(string category)
+            {
+                if (!StaticProviders.TryGetValue(category, out var entry))
+                    return Result<string?, RimMindError>.Err(RimMindErrors.Internal("No static provider registered"));
+                return Result<string?, RimMindError>.Ok(entry.Provider());
             }
         }
         public static class Prompt

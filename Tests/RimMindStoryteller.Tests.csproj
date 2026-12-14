@@ -5,7 +5,6 @@
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>RimMind.Storyteller.Tests</RootNamespace>
     <AssemblyName>RimMindStoryteller.Tests</AssemblyName>
-    <LangVersion>9.0</LangVersion>
     <Nullable>enable</Nullable>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>

@@ -40,6 +40,36 @@ namespace RimMind.Storyteller.Tests.Contracts
             float adaptiveDecay = TensionMath.ComputeAdaptiveDecay(0.95f, 0.03f, 60000);
             Assert.True(adaptiveDecay < normalDecay);
             Assert.True(adaptiveDecay > 0.80f);
+
+            // Closed-form piecewise integration is step-size invariant both within and across the 0.75 threshold
+            float singleDay = TensionMath.ComputeAdaptiveDecay(0.98f, 0.03f, 60000);
+            float hourlyDay = 0.98f;
+            for (int h = 0; h < 24; h++)
+                hourlyDay = TensionMath.ComputeAdaptiveDecay(hourlyDay, 0.03f, 2500);
+            Assert.Equal(singleDay, hourlyDay, 4);
+
+            // 5-day gap crossing threshold from 0.99 into linear region: 1x5d == 5x1d == 20x6h == 120x1h
+            float fiveDaysOnce = TensionMath.ComputeAdaptiveDecay(0.99f, 0.03f, 5 * 60000);
+            float fiveDaysDaily = 0.99f;
+            for (int d = 0; d < 5; d++)
+                fiveDaysDaily = TensionMath.ComputeAdaptiveDecay(fiveDaysDaily, 0.03f, 60000);
+            float fiveDaysQuarter = 0.99f;
+            for (int q = 0; q < 20; q++)
+                fiveDaysQuarter = TensionMath.ComputeAdaptiveDecay(fiveDaysQuarter, 0.03f, 15000);
+            float fiveDaysHourly = 0.99f;
+            for (int h = 0; h < 120; h++)
+                fiveDaysHourly = TensionMath.ComputeAdaptiveDecay(fiveDaysHourly, 0.03f, 2500);
+
+            Assert.True(fiveDaysOnce < 0.75f);
+            Assert.Equal(fiveDaysOnce, fiveDaysDaily, 4);
+            Assert.Equal(fiveDaysOnce, fiveDaysQuarter, 4);
+            Assert.Equal(fiveDaysOnce, fiveDaysHourly, 4);
+
+            // Non-finite and non-positive guards
+            Assert.Equal(0f, TensionMath.Clamp01(float.NaN));
+            Assert.Equal(0.5f, TensionMath.ComputeAdaptiveDecay(0.5f, float.NaN, 60000), 4);
+            Assert.Equal(0.5f, TensionMath.ComputeAdaptiveDecay(0.5f, -0.1f, 60000), 4);
+            Assert.Equal(0.5f, TensionMath.ApplyDelta(0.5f, float.NaN), 4);
         }
 
         private static void CustomInstructionComposition()

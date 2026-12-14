@@ -23,7 +23,7 @@ namespace RimMind.Storyteller
             if (target is not Map)
                 yield break;
 
-            var settings = RimMindStorytellerMod.Settings;
+            var settings = RimMindStorytellerMod.CurrentSettings;
             if (settings == null) yield break;
 
             var mode = settings.fallbackMode;

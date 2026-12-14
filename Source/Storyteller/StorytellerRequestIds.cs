@@ -1,4 +1,3 @@
-using RimMind.Application.Common.Constants;
 using RimMind.Application.Features.Llm;
 using RimMind.Domain.Llm;
 
@@ -11,7 +10,10 @@ namespace RimMind.Storyteller
     public static class StorytellerRequestIds
     {
         /// <summary>Canonical extension owner ID for RimMind-Storyteller.</summary>
-        public const string OwnerModId = RimMindOwnerConsts.StorytellerModId;
+        public const string OwnerModId = "RimMindStoryteller";
+
+        /// <summary>Public static provider key exposing storyteller tension, chains, and recent incidents.</summary>
+        public const string StateBriefProviderCategory = "storyteller.state_brief";
 
         /// <summary>Envelope ModId and Core queue cooldown key for automatic/forced incident selection.</summary>
         public const string RequestModId = "RimMind.Storyteller";

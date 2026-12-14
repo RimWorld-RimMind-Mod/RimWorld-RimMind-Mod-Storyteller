@@ -42,28 +42,39 @@ namespace RimMind.Storyteller
 
         public FallbackCategorySlot ChooseCategorySlot(float sample01)
         {
-            float clamped = sample01 < 0f ? 0f : (sample01 > 1f ? 1f : sample01);
-            float total = ThreatBigWeight + ThreatSmallWeight + MiscWeight + FactionArrivalWeight;
+            float clamped = float.IsNaN(sample01) || sample01 <= 0f
+                ? 0f
+                : (sample01 >= 1f ? 1f : sample01);
+            float wBig = ThreatBigWeight > 0f ? ThreatBigWeight : 0f;
+            float wSmall = ThreatSmallWeight > 0f ? ThreatSmallWeight : 0f;
+            float wMisc = MiscWeight > 0f ? MiscWeight : 0f;
+            float wFaction = FactionArrivalWeight > 0f ? FactionArrivalWeight : 0f;
+            float total = wBig + wSmall + wMisc + wFaction;
             if (total <= 0f)
                 return FallbackCategorySlot.ThreatBig;
 
+            FallbackCategorySlot lastPositive = wFaction > 0f
+                ? FallbackCategorySlot.FactionArrival
+                : wMisc > 0f
+                    ? FallbackCategorySlot.Misc
+                    : wSmall > 0f
+                        ? FallbackCategorySlot.ThreatSmall
+                        : FallbackCategorySlot.ThreatBig;
+
             float threshold = clamped * total;
-            float cumulative = ThreatBigWeight;
-            if (ThreatBigWeight > 0f && threshold < cumulative)
+            float cumulative = wBig;
+            if (wBig > 0f && threshold < cumulative)
                 return FallbackCategorySlot.ThreatBig;
 
-            cumulative += ThreatSmallWeight;
-            if (ThreatSmallWeight > 0f && threshold < cumulative)
+            cumulative += wSmall;
+            if (wSmall > 0f && threshold < cumulative)
                 return FallbackCategorySlot.ThreatSmall;
 
-            cumulative += MiscWeight;
-            if (MiscWeight > 0f && threshold < cumulative)
+            cumulative += wMisc;
+            if (wMisc > 0f && threshold < cumulative)
                 return FallbackCategorySlot.Misc;
 
-            if (FactionArrivalWeight > 0f)
-                return FallbackCategorySlot.FactionArrival;
-
-            return FallbackCategorySlot.ThreatBig;
+            return lastPositive;
         }
     }
 
@@ -96,7 +107,13 @@ namespace RimMind.Storyteller
             new FallbackProfile(999f, threatBigWeight: 1.0f, threatSmallWeight: 0f, miscWeight: 0f, factionArrivalWeight: 0f);
 
         public static float ClampPointsMultiplier(float multiplier)
-            => Math.Clamp(multiplier, 0.3f, 2.0f);
+        {
+            if (float.IsNaN(multiplier) || multiplier < 0.3f)
+                return 0.3f;
+            if (multiplier > 2.0f)
+                return 2.0f;
+            return multiplier;
+        }
 
         public static bool ShouldNotify(
             bool notificationsEnabled,

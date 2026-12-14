@@ -37,7 +37,7 @@ namespace RimMind.Storyteller
                 description = description,
                 options = new[] { shock, excited, accept },
                 optionTooltips = new[] { tooltip, tooltip, tooltip },
-                expireTicks = RimMindStorytellerMod.Settings?.requestExpireTicks ?? 30000,
+                expireTicks = RimMindStorytellerMod.CurrentSettings?.requestExpireTicks ?? 30000,
                 callback = choice => RecordReaction(
                     choice,
                     shock,

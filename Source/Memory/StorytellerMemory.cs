@@ -136,7 +136,7 @@ namespace RimMind.Storyteller.Memory
 
         public void RecordIncident(IncidentDef def, IIncidentTarget target, int tick)
         {
-            var settings = RimMind.Storyteller.RimMindStorytellerMod.Settings;
+            var settings = RimMind.Storyteller.RimMindStorytellerMod.CurrentSettings;
             if (settings != null)
                 _maxRecords = settings.maxEventRecords;
             var record = IncidentHistoryRecord.Create(def, target, tick);
@@ -157,7 +157,7 @@ namespace RimMind.Storyteller.Memory
 
         public void RecordDialogue(string role, string content, int tick)
         {
-            var settings = RimMind.Storyteller.RimMindStorytellerMod.Settings;
+            var settings = RimMind.Storyteller.RimMindStorytellerMod.CurrentSettings;
             if (settings != null)
                 _maxDialogueRecords = settings.maxDialogueRecords;
             _dialogueRecords.Add(DialogueRecord.Create(role, content, tick));
@@ -192,7 +192,7 @@ namespace RimMind.Storyteller.Memory
 
         public void RecordPlayerReaction(string incidentDefName, string incidentLabel, string reaction, string reactionLabel, int tick)
         {
-            var settings = RimMind.Storyteller.RimMindStorytellerMod.Settings;
+            var settings = RimMind.Storyteller.RimMindStorytellerMod.CurrentSettings;
             if (settings != null)
                 _maxPlayerReactions = settings.maxPlayerReactions;
             _playerReactions.Add(new PlayerReactionRecord
@@ -277,7 +277,7 @@ namespace RimMind.Storyteller.Memory
 
         private void DecayTension(int ticksElapsed)
         {
-            float decayPerDay = RimMind.Storyteller.RimMindStorytellerMod.Settings?.tensionDecayPerDay ?? 0.03f;
+            float decayPerDay = RimMind.Storyteller.RimMindStorytellerMod.CurrentSettings?.tensionDecayPerDay ?? 0.03f;
             _tensionLevel = TensionMath.ComputeAdaptiveDecay(_tensionLevel, decayPerDay, ticksElapsed);
         }
 
@@ -335,7 +335,7 @@ namespace RimMind.Storyteller.Memory
         private void CleanupExpiredChains()
         {
             int now = Find.TickManager.TicksGame;
-            float expireDays = RimMind.Storyteller.RimMindStorytellerMod.Settings?.chainExpireDays ?? 10.0f;
+            float expireDays = RimMind.Storyteller.RimMindStorytellerMod.CurrentSettings?.chainExpireDays ?? 10.0f;
             int expireTicks = (int)(expireDays * 60000f);
             _activeChains.RemoveAll(c => now - c.lastAdvancedTick > expireTicks);
         }
