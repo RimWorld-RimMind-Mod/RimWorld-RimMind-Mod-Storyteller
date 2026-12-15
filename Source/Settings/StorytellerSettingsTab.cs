@@ -20,7 +20,7 @@ namespace RimMind.Storyteller.Settings
         public static void Draw(Rect inRect)
         {
             SyncPromptWithActiveMemory();
-            var settings = RimMindStorytellerMod.Settings;
+            var settings = RimMindStorytellerMod.CurrentSettings;
             if (settings == null) return;
 
             SettingsUIDrawer.DrawScrollableSettingsPage(

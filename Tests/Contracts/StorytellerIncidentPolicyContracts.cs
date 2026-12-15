@@ -242,17 +242,27 @@ namespace RimMind.Storyteller.Tests.Contracts
             var cassandra = IncidentSelectionPolicy.ResolveFallbackProfile("Cassandra");
             Assert.Equal(4.6f, cassandra.MtbDays, 2);
             Assert.Equal(FallbackCategorySlot.ThreatBig, cassandra.ChooseCategorySlot(0.5f));
+            Assert.Equal(FallbackCategorySlot.ThreatBig, cassandra.ChooseCategorySlot(1.0f));
 
             var randy = IncidentSelectionPolicy.ResolveFallbackProfile("Randy");
             Assert.Equal(1.35f, randy.MtbDays, 2);
             Assert.Equal(FallbackCategorySlot.ThreatBig, randy.ChooseCategorySlot(0.1f));
             Assert.Equal(FallbackCategorySlot.ThreatSmall, randy.ChooseCategorySlot(0.45f));
             Assert.Equal(FallbackCategorySlot.Misc, randy.ChooseCategorySlot(0.8f));
+            // Upper boundary sample01 == 1.0f must land in the last positive bucket (Misc), not wrap to ThreatBig
+            Assert.Equal(FallbackCategorySlot.Misc, randy.ChooseCategorySlot(1.0f));
+            Assert.Equal(FallbackCategorySlot.ThreatBig, randy.ChooseCategorySlot(float.NaN));
 
             var phoebe = IncidentSelectionPolicy.ResolveFallbackProfile("Phoebe");
             Assert.Equal(8.0f, phoebe.MtbDays, 2);
             Assert.Equal(FallbackCategorySlot.ThreatSmall, phoebe.ChooseCategorySlot(0.2f));
             Assert.Equal(FallbackCategorySlot.FactionArrival, phoebe.ChooseCategorySlot(0.9f));
+            Assert.Equal(FallbackCategorySlot.FactionArrival, phoebe.ChooseCategorySlot(1.0f));
+            Assert.Equal(FallbackCategorySlot.ThreatSmall, phoebe.ChooseCategorySlot(float.NaN));
+
+            var smallOnly = new FallbackProfile(5.0f, 0f, 1.0f, 0f, 0f);
+            Assert.Equal(FallbackCategorySlot.ThreatSmall, smallOnly.ChooseCategorySlot(1.0f));
+            Assert.Equal(0.3f, IncidentSelectionPolicy.ClampPointsMultiplier(float.NaN), 3);
         }
 
         private static void DirectorDefIncludesVanillaEcosystemAndScopedFallback()

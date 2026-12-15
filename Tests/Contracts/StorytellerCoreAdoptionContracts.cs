@@ -1,9 +1,10 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
-using RimMind.Application.Common.Constants;
 using RimMind.Application.Common.Interfaces.Context;
 using RimMind.Application.Common.Models.Context;
 using RimMind.Application.Features.Context;
@@ -25,9 +26,13 @@ namespace RimMind.Storyteller.Tests.Contracts
         {
             RimMindAPI.Context.ContextKeys.Definitions.Clear();
             RimMindAPI.Context.RegisteredSchemas.Clear();
+            RimMindAPI.Providers.StaticProviders.Clear();
             StorytellerMemory.Instance = new StorytellerMemory
             {
-                CustomSystemPrompt = "Be mysterious and poetic."
+                CustomSystemPrompt = "Be mysterious and poetic.",
+                TensionLevel = 0.82f,
+                IncidentSummary = "Day 4: Raid (Base)",
+                ActiveChains = "pirate_arc (step 1/3)"
             };
             try
             {
@@ -42,7 +47,7 @@ namespace RimMind.Storyteller.Tests.Contracts
 
                 var incidentScenario = ScenarioRegistry.Get(ScenarioIds.Storyteller);
                 Assert.NotNull(incidentScenario);
-                Assert.Equal(RimMindOwnerConsts.StorytellerModId, incidentScenario!.OwnerModId);
+                Assert.Equal(StorytellerRequestIds.OwnerModId, incidentScenario!.OwnerModId);
                 Assert.Equal(L4Mode.NarrativeMemory, incidentScenario.L4Mode);
                 Assert.True(incidentScenario.RelevanceWeights != null && incidentScenario.RelevanceWeights.ContainsKey("storyteller_system"));
                 Assert.True(incidentScenario.RelevanceWeights!.ContainsKey("storyteller_rules"));
@@ -56,7 +61,7 @@ namespace RimMind.Storyteller.Tests.Contracts
                 // Altar chat has its own registered scenario cleanly separated from incident selection
                 var chatScenario = ScenarioRegistry.Get(StorytellerRequestIds.ChatScenarioId);
                 Assert.NotNull(chatScenario);
-                Assert.Equal(RimMindOwnerConsts.StorytellerModId, chatScenario!.OwnerModId);
+                Assert.Equal(StorytellerRequestIds.OwnerModId, chatScenario!.OwnerModId);
                 Assert.Contains("storyteller_rules", chatScenario.DefaultExcludeKeys);
                 Assert.Contains("storyteller_task", chatScenario.DefaultExcludeKeys);
 
@@ -95,12 +100,62 @@ namespace RimMind.Storyteller.Tests.Contracts
                 Assert.Contains("Storyteller Altar", chatSys!);
                 Assert.Null(await rulesProvider.Provider(chatCtx, CancellationToken.None));
                 Assert.Null(await taskProvider.Provider(chatCtx, CancellationToken.None));
+
+                // Scenario-scoped L0 overrides suppress Core's generic colonist defaults
+                foreach (string targetScenario in new[] { ScenarioIds.Storyteller, StorytellerRequestIds.ChatScenarioId })
+                {
+                    foreach (string suppressedKey in new[] { "system_instruction", "world_rules", "npc_task_instruction" })
+                    {
+                        var overrideDef = RimMindAPI.Context.ContextKeys.Definitions.Single(d =>
+                            d.Key == suppressedKey && d.TargetScenario == targetScenario);
+                        Assert.Equal(1.0f, overrideDef.Priority);
+                        Assert.Null(await overrideDef.Provider(incidentCtx with { Scenario = targetScenario }, CancellationToken.None));
+                    }
+                }
+
+                // Public static provider exposes real storyteller tension, chains, and recent incidents
+                Assert.True(RimMindAPI.Providers.StaticProviders.TryGetValue(
+                    StorytellerRequestIds.StateBriefProviderCategory, out var briefEntry));
+                Assert.Equal(StorytellerRequestIds.OwnerModId, briefEntry.OwnerModId);
+                string? brief = briefEntry.Provider();
+                Assert.NotNull(brief);
+                Assert.Contains("0.82/1.0", brief!);
+                Assert.Contains("pirate_arc", brief!);
+                Assert.Contains("Day 4: Raid (Base)", brief!);
+
+                StorytellerMemory.Instance = null;
+                Assert.Null(briefEntry.Provider());
             }
             finally
             {
                 StorytellerMemory.Instance = null;
                 RimMindAPI.Context.ContextKeys.Definitions.Clear();
                 RimMindAPI.Context.RegisteredSchemas.Clear();
+                RimMindAPI.Providers.StaticProviders.Clear();
+            }
+        }
+
+        [Fact]
+        public void Storyteller_SourceContainsZeroDuplicateHarmonyPatches()
+        {
+            var dir = new DirectoryInfo(AppContext.BaseDirectory);
+            string? sourceRoot = null;
+            while (dir != null)
+            {
+                string direct = Path.Combine(dir.FullName, "Source", "RimMindStorytellerMod.cs");
+                if (File.Exists(direct)) { sourceRoot = Path.Combine(dir.FullName, "Source"); break; }
+                string nested = Path.Combine(dir.FullName, "RimMind-Storyteller", "Source", "RimMindStorytellerMod.cs");
+                if (File.Exists(nested)) { sourceRoot = Path.Combine(dir.FullName, "RimMind-Storyteller", "Source"); break; }
+                dir = dir.Parent;
+            }
+            Assert.NotNull(sourceRoot);
+
+            foreach (string file in Directory.EnumerateFiles(sourceRoot!, "*.cs", SearchOption.AllDirectories))
+            {
+                if (file.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
+                    continue;
+                string text = File.ReadAllText(file);
+                Assert.DoesNotContain("[HarmonyPatch", text, StringComparison.Ordinal);
             }
         }
 

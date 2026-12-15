@@ -1,19 +1,19 @@
 # RimMind Storyteller contract tests
 
-The project compiles the active behavior contracts (`Contracts/**/*.cs`) and explicitly linked production seams under `LangVersion 9.0` for `net48` + `net10.0` compatibility.
+The project compiles the active behavior contracts (`Contracts/**/*.cs`) and explicitly linked production seams for `net48` + `net10.0` compatibility.
 
 ## Active contract manifest
 
 | Contract | Stable boundaries | Discovered cases |
 |---|---|---:|
-| `Contracts/StorytellerCoreAdoptionContracts.cs` | L0 prompt ownership, `IncidentOutput` schema registration, `RimMindChatWindowBase` adoption, `Map_PlayerHome` fallback guard, `FallbackProfile` policy, `CancelCurrent`, zero raw `.Translate()` | 5 |
+| `Contracts/StorytellerCoreAdoptionContracts.cs` | L0 prompt ownership & priority overrides, `IncidentOutput` schema registration, `storyteller.state_brief` static provider, `RimMindChatWindowBase` adoption, zero duplicate `[HarmonyPatch]` | 6 |
 | `Contracts/StorytellerIncidentPolicyContracts.cs` | response parsing, real incident selector guards and bounded parameters, undefeated hostile faction lookup, strategy hints, notification policy | 8 |
 | `Contracts/StorytellerQueueIdentityContracts.cs` | distinct `RequestModId` vs `ChatModId` non-collision with `StorytellerModCooldown` / `QueueCircuitBreaker` | 1 |
 | `Contracts/StorytellerRequestContextContracts.cs` | context scoping/composition, `DifficultyDef.LabelCap` context builder, tension math, request state | 1 |
 | `Contracts/StorytellerSaveErrorContracts.cs` | persistence codec, malformed-load normalization, request failure isolation | 1 |
 | `Contracts/StorytellerWorldProviderContracts.cs` | registered provider callbacks for map/fallback NPC identities with `PawnId=0`, `MainThreadReader` marshalling, `StorytellerChat` scenario isolation, and foreign-scenario isolation | 11 |
 
-Current discovery count: 27 cases. Across all Storyteller test projects, allow at most 999 discovered cases (less than 1000), counting each parameterized data row. Do not combine unrelated scenarios merely to reduce the count.
+Current discovery count: 28 cases. Across all Storyteller test projects, allow at most 999 discovered cases (less than 1000), counting each parameterized data row. Do not combine unrelated scenarios merely to reduce the count.
 
 Tests must exercise real behavior, failure boundaries, and module collaboration. Substitutes isolate external dependencies; do not test only mocks, copy production algorithms, or lock private implementation shape.
 

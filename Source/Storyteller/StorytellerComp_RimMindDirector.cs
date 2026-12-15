@@ -25,7 +25,7 @@ namespace RimMind.Storyteller
 
         public int GetEstimatedTicksUntilNextEvent()
         {
-            float mtb = RimMindStorytellerMod.Settings?.mtbDays ?? Props.mtbDays;
+            float mtb = RimMindStorytellerMod.CurrentSettings?.mtbDays ?? Props.mtbDays;
             return (int)(mtb * 60000f);
         }
 
@@ -47,7 +47,7 @@ namespace RimMind.Storyteller
             if (RequestCoordinator.TryTakePendingIncident(
                     out FiringIncident? incident))
             {
-                if (RimMindStorytellerMod.Settings?.debugLogging == true)
+                if (RimMindStorytellerMod.CurrentSettings?.debugLogging == true)
                 {
                     Log.Message(
                         $"[RimMind-Storyteller] AI incident firing: {incident!.def.defName}");
@@ -67,13 +67,13 @@ namespace RimMind.Storyteller
             if (!RimMindAPI.Settings.IsConfigured())
                 yield break;
 
-            if (!(RimMindStorytellerMod.Settings?.enableIntervalTrigger ?? false))
+            if (!(RimMindStorytellerMod.CurrentSettings?.enableIntervalTrigger ?? false))
                 yield break;
 
             if (RimMindAPI.Ext.ShouldSkipStorytellerIncident())
                 yield break;
 
-            float mtb = RimMindStorytellerMod.Settings?.mtbDays ?? Props.mtbDays;
+            float mtb = RimMindStorytellerMod.CurrentSettings?.mtbDays ?? Props.mtbDays;
             if (!Rand.MTBEventOccurs(mtb, 60000f, 1000f))
                 yield break;
 

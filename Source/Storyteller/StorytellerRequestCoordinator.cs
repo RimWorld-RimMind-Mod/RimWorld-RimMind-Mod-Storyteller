@@ -158,7 +158,7 @@ namespace RimMind.Storyteller
             }
 
             string content = result.Value.Content;
-            if (RimMindStorytellerMod.Settings?.debugLogging == true)
+            if (RimMindStorytellerMod.CurrentSettings?.debugLogging == true)
                 Log.Message($"[RimMind-Storyteller] AI raw response: {content}");
 
             var (incident, response) = RimMindIncidentSelector.ParseResponse(
@@ -218,7 +218,7 @@ namespace RimMind.Storyteller
                         : StorytellerIncidentKind.Other;
 
             return IncidentSelectionPolicy.ShouldNotify(
-                RimMindStorytellerMod.Settings?.enableEventNotification ?? true,
+                RimMindStorytellerMod.CurrentSettings?.enableEventNotification ?? true,
                 kind);
         }
 

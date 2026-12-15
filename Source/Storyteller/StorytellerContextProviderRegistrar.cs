@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading.Tasks;
 using RimMind.Application.Common.Interfaces.Context;
 using RimMind.Application.Common.Models.Context;
 using RimMind.Application.Features.Context;
@@ -67,6 +68,17 @@ namespace RimMind.Storyteller
             RimMindAPI.Context.RegisterSchema(
                 StorytellerRequestIds.IncidentOutputSchemaKey,
                 StorytellerRequestIds.IncidentOutputSchemaJson);
+
+            // Register public static provider for cross-mod bridges (e.g., RimTalk) to read real storyteller state.
+            RimMindAPI.Providers.RegisterStaticProvider(
+                StorytellerRequestIds.StateBriefProviderCategory,
+                ModId,
+                BuildStorytellerStateBrief,
+                priority: 100);
+
+            // Suppress Core's generic colonist L0 defaults for Storyteller scenarios via priority overrides.
+            RegisterScenarioL0Overrides(ScenarioIds.Storyteller);
+            RegisterScenarioL0Overrides(StorytellerRequestIds.ChatScenarioId);
 
             var sharedWeights = new Dictionary<string, float>(StringComparer.Ordinal)
             {
@@ -277,6 +289,50 @@ namespace RimMind.Storyteller
                     }, null, ct: ct).ConfigureAwait(false);
                 }, ownerMod: ModId, stalenessTicks: 3000, invalidationTriggers: new[] { StorytellerStateChangedEvent.EventName },
                 cacheScope: CacheScope.Scenario));
+        }
+
+        private static void RegisterScenarioL0Overrides(string targetScenario)
+        {
+            RimMindAPI.Context.ContextKeys.Register(new ContextProviderDef(
+                "system_instruction", ContextLayer.L0_Static, 1.0f,
+                (_, _) => Task.FromResult<string?>(null),
+                ownerMod: ModId, stalenessTicks: 0,
+                cacheScope: CacheScope.Static, targetScenario: targetScenario));
+
+            RimMindAPI.Context.ContextKeys.Register(new ContextProviderDef(
+                "world_rules", ContextLayer.L0_Static, 1.0f,
+                (_, _) => Task.FromResult<string?>(null),
+                ownerMod: ModId, stalenessTicks: 0,
+                cacheScope: CacheScope.Static, targetScenario: targetScenario));
+
+            RimMindAPI.Context.ContextKeys.Register(new ContextProviderDef(
+                "npc_task_instruction", ContextLayer.L0_Static, 1.0f,
+                (_, _) => Task.FromResult<string?>(null),
+                ownerMod: ModId, stalenessTicks: 0,
+                cacheScope: CacheScope.Static, targetScenario: targetScenario));
+        }
+
+        internal static string? BuildStorytellerStateBrief()
+        {
+            var mem = StorytellerMemory.Instance;
+            if (mem == null) return null;
+
+            var sb = new StringBuilder();
+            StorytellerContextBuilder.AppendTensionLabel(sb, mem.TensionLevel);
+            sb.AppendLine(RimMindAPI.Text.TrOr(
+                "RimMind.Storyteller.Prompt.TensionLevel",
+                "[Narrative Tension] Current tension: {0} ({1}/1.0)",
+                $"{(int)(mem.TensionLevel * 100)}%", $"{mem.TensionLevel:F2}"));
+
+            string chains = mem.GetActiveChainsSummary();
+            if (!string.IsNullOrEmpty(chains))
+                sb.AppendLine(chains);
+
+            string summary = mem.GetRecentSummary(3);
+            if (!string.IsNullOrEmpty(summary))
+                sb.AppendLine(summary);
+
+            return sb.ToString().TrimEnd();
         }
     }
 }

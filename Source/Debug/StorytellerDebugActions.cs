@@ -102,7 +102,7 @@ namespace RimMind.Storyteller.Debug
         [DebugAction("RimMind Storyteller", "Test Fallback Mode", actionType = DebugActionType.Action)]
         private static void TestFallbackMode()
         {
-            var settings = RimMindStorytellerMod.Settings;
+            var settings = RimMindStorytellerMod.CurrentSettings;
             if (settings == null)
             {
                 RimMindErrors.Warn("[RimMind-Storyteller] Settings not initialized.");
@@ -133,8 +133,8 @@ namespace RimMind.Storyteller.Debug
             float days = director.GetEstimatedTicksUntilNextEvent() / 60000f;
             sb.AppendLine($"  Estimated time: {days:F1} days / {hours:F1} hours");
             sb.AppendLine($"  Difficulty: {Find.Storyteller?.difficultyDef?.LabelCap ?? "unknown"} (threatScale={Find.Storyteller?.difficultyDef?.threatScale:F2})");
-            sb.AppendLine($"  Interval trigger: {RimMindStorytellerMod.Settings?.enableIntervalTrigger}");
-            sb.AppendLine($"  MTB days: {RimMindStorytellerMod.Settings?.mtbDays:F1}");
+            sb.AppendLine($"  Interval trigger: {RimMindStorytellerMod.CurrentSettings?.enableIntervalTrigger}");
+            sb.AppendLine($"  MTB days: {RimMindStorytellerMod.CurrentSettings?.mtbDays:F1}");
 
             var memory = StorytellerMemory.Instance;
             if (memory != null)
