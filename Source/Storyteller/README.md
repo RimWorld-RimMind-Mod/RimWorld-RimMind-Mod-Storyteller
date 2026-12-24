@@ -44,6 +44,6 @@ MakeIntervalIncidents
 
 ## Verification
 
-Run `dotnet test RimMind-Storyteller/Tests/RimMindStoryteller.Tests.csproj -c Release` from the repository root. `StorytellerWorldProviderContracts` executes every registered provider for map/fallback identities and checks foreign-scenario isolation. `StorytellerIncidentPolicyContracts` executes the real selector and validates rejection, bounded parameters, faction hints, and notification policy. See `../../Tests/README.md` for fixture boundaries.
+Run `dotnet test Tests/RimMindStoryteller.Tests.csproj -c Release` from the repository root. `StorytellerWorldProviderContracts` executes every registered provider for map/fallback identities and checks foreign-scenario isolation. `StorytellerIncidentPolicyContracts` executes the real selector and validates rejection, bounded parameters, faction hints, and notification policy. See `../../Tests/README.md` for fixture boundaries.
 
 Across all Storyteller test projects, allow at most 999 discovered cases (less than 1000), counting each parameterized row. Prefer real behavior and failure/collaboration boundaries; do not test only substitutes, duplicate production algorithms, constrain private implementation shape, or merge unrelated scenarios to reduce discovery count.

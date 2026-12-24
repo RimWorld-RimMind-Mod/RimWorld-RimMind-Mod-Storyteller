@@ -34,7 +34,7 @@ The selector returns no incident for malformed input, unknown definitions, or `C
 From the repository root:
 
 ```powershell
-dotnet test RimMind-Storyteller/Tests/RimMindStoryteller.Tests.csproj -c Release
+dotnet test Tests/RimMindStoryteller.Tests.csproj -c Release
 ```
 
 This is not deployment or in-game verification.
