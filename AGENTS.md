@@ -1,6 +1,6 @@
 # AGENTS.md — RimMind-Storyteller
 
-Shared build, boundary, and verification rules live in `../AGENTS.md`.
+**Superproject & Ledger Check**: Directory-based rule loaders stop at `.git`. Before cross-repo integration, shared-boundary changes, or release work, run `git rev-parse --show-superproject-working-tree` to locate the umbrella workspace and read its `AGENTS.md` and `docs/README.md` (decision & doc ledger). In a standalone clone (empty output), treat this `AGENTS.md`, `README.md`, and `Tests/README.md` as self-contained (building requires a sibling `../RimMind-Core` checkout).
 
 ## Module Role & Architecture
 
@@ -30,6 +30,6 @@ AI Story Director replacing vanilla raid-only pacing with tension-aware incident
 ## Verification
 
 ```bash
-dotnet test RimMind-Storyteller/Tests/RimMindStoryteller.Tests.csproj -c Release -m:2 /p:BuildInParallel=false
-dotnet build RimMind-Storyteller/Source/RimMindStoryteller.csproj -c Release -m:2 /p:BuildInParallel=false
+dotnet test Tests/RimMindStoryteller.Tests.csproj -c Release -m:2 /p:BuildInParallel=false
+dotnet build Source/RimMindStoryteller.csproj -c Release -m:2 /p:BuildInParallel=false
 ```
